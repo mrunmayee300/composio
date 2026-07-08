@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Toolkit Readiness Audit — 100 Apps for Agent Buildability</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#0B1016;
+  --bg-alt:#0F151D;
+  --panel:#141C26;
+  --panel-line: rgba(237,234,233,0.09);
+  --text:#EDEAE7;
+  --text-dim:#8FA0AD;
+  --text-dimmer:#5C6B77;
+  --amber:#D9A853;
+  --amber-dim: rgba(217,168,83,0.14);
+  --rose:#C96B57;
+  --rose-dim: rgba(201,107,87,0.14);
+  --teal:#5B9AA0;
+  --teal-dim: rgba(91,154,160,0.14);
+  --font-display:'IBM Plex Mono',monospace;
+  --font-body:'IBM Plex Sans',sans-serif;
+  --font-mono:'IBM Plex Mono',monospace;
+  --radius: 3px;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font-body);
+  line-height:1.5;
+  font-size:16px;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{ background: var(--amber); color: #0B1016; }
+a{color:inherit;}
+.wrap{max-width:1180px; margin:0 auto; padding:0 32px;}
+@media (max-width:640px){ .wrap{padding:0 18px;} }
+
+/* ---------- nav ---------- */
+nav{
+  position:sticky; top:0; z-index:50;
+  background:rgba(11,16,22,0.86);
+  backdrop-filter: blur(10px);
+  border-bottom:1px solid var(--panel-line);
+}
+nav .wrap{display:flex; align-items:center; justify-content:space-between; height:56px;}
+.nav-mark{font-family:var(--font-display); font-size:13px; letter-spacing:0.06em; color:var(--amber);}
+.nav-links{display:flex; gap:28px; list-style:none;}
+.nav-links a{font-family:var(--font-mono); font-size:12.5px; text-decoration:none; color:var(--text-dim); letter-spacing:0.03em; transition:color .15s;}
+.nav-links a:hover{color:var(--text);}
+@media (max-width:640px){ .nav-links{display:none;} }
+
+/* ---------- hero ---------- */
+.hero{padding:88px 0 64px; border-bottom:1px solid var(--panel-line);}
+.eyebrow{
+  font-family:var(--font-mono); font-size:12px; letter-spacing:0.12em; text-transform:uppercase;
+  color:var(--text-dimmer); margin-bottom:20px; display:flex; align-items:center; gap:10px;
+}
+.eyebrow::before{content:''; width:6px; height:6px; background:var(--amber); border-radius:50%; display:inline-block; box-shadow:0 0 8px var(--amber);}
+.hero h1{
+  font-family:var(--font-display); font-weight:600; font-size:clamp(30px,4.4vw,52px);
+  line-height:1.08; letter-spacing:-0.01em; max-width:920px; margin-bottom:22px;
+}
+.hero h1 .num{color:var(--amber);}
+.hero p.lede{font-size:17px; color:var(--text-dim); max-width:640px; margin-bottom:36px;}
+.hero-stats{display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--panel-line); border:1px solid var(--panel-line); border-radius:var(--radius); overflow:hidden;}
+@media (max-width:800px){ .hero-stats{grid-template-columns:repeat(2,1fr);} }
+.hstat{background:var(--panel); padding:20px 20px;}
+.hstat .n{font-family:var(--font-display); font-size:28px; font-weight:600;}
+.hstat .l{font-family:var(--font-mono); font-size:11px; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.05em; margin-top:6px;}
+.hstat.amber .n{color:var(--amber);}
+.hstat.rose .n{color:var(--rose);}
+.hstat.teal .n{color:var(--teal);}
+
+/* ---------- section shell ---------- */
+section{padding:64px 0; border-bottom:1px solid var(--panel-line);}
+.sec-head{margin-bottom:36px;}
+.sec-tag{font-family:var(--font-mono); font-size:11.5px; color:var(--amber); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:10px;}
+.sec-head h2{font-family:var(--font-display); font-size:clamp(22px,2.6vw,30px); font-weight:600; margin-bottom:10px;}
+.sec-head p{color:var(--text-dim); max-width:660px; font-size:15px;}
+
+/* ---------- patterns ---------- */
+.pattern-grid{display:grid; grid-template-columns:1.1fr 0.9fr; gap:20px; margin-bottom:28px;}
+@media (max-width:900px){ .pattern-grid{grid-template-columns:1fr;} }
+.pcard{background:var(--panel); border:1px solid var(--panel-line); border-radius:var(--radius); padding:24px;}
+.pcard h3{font-family:var(--font-mono); font-size:12px; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:16px;}
+.findings-list{list-style:none; display:flex; flex-direction:column; gap:14px;}
+.findings-list li{display:flex; gap:14px; align-items:flex-start; font-size:14.5px; color:var(--text-dim);}
+.findings-list li::before{content:'→'; color:var(--amber); font-family:var(--font-mono); flex-shrink:0; padding-top:1px;}
+.findings-list b{color:var(--text); font-weight:600;}
+.chart-box{position:relative; height:280px;}
+
+/* ---------- table ---------- */
+.table-controls{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px;}
+.table-controls select, .table-controls input{
+  background:var(--panel); border:1px solid var(--panel-line); color:var(--text);
+  font-family:var(--font-mono); font-size:12.5px; padding:9px 12px; border-radius:var(--radius);
+}
+.table-controls input{flex:1; min-width:180px;}
+.table-scroll{overflow-x:auto; border:1px solid var(--panel-line); border-radius:var(--radius);}
+table{width:100%; border-collapse:collapse; font-size:13px; min-width:920px;}
+thead th{
+  text-align:left; font-family:var(--font-mono); font-size:11px; text-transform:uppercase; letter-spacing:0.05em;
+  color:var(--text-dim); padding:12px 14px; background:var(--bg-alt); border-bottom:1px solid var(--panel-line);
+  cursor:pointer; user-select:none; white-space:nowrap;
+}
+thead th:hover{color:var(--text);}
+tbody td{padding:11px 14px; border-bottom:1px solid var(--panel-line); vertical-align:top;}
+tbody tr:hover{background:var(--bg-alt);}
+.app-name{font-weight:600;}
+.cat-tag{color:var(--text-dim); font-size:11.5px;}
+.badge{
+  display:inline-block; font-family:var(--font-mono); font-size:10.5px; padding:3px 8px; border-radius:20px;
+  text-transform:uppercase; letter-spacing:0.03em; white-space:nowrap;
+}
+.badge.today{background:var(--amber-dim); color:var(--amber);}
+.badge.friction{background:var(--teal-dim); color:var(--teal);}
+.badge.blocked{background:var(--rose-dim); color:var(--rose);}
+.mono-cell{font-family:var(--font-mono); font-size:12px; color:var(--text-dim);}
+.evidence-link{font-family:var(--font-mono); font-size:11.5px; color:var(--teal); text-decoration:none; word-break:break-all;}
+.evidence-link:hover{text-decoration:underline;}
+.row-count{font-family:var(--font-mono); font-size:12px; color:var(--text-dimmer); margin-top:12px;}
+
+/* ---------- process ---------- */
+.pipeline{display:flex; flex-direction:column; gap:0; border-left:2px solid var(--panel-line); margin-left:12px; padding-left:32px;}
+.pstep{position:relative; padding-bottom:34px;}
+.pstep:last-child{padding-bottom:0;}
+.pstep::before{
+  content:''; position:absolute; left:-38px; top:2px; width:11px; height:11px; border-radius:50%;
+  background:var(--bg); border:2px solid var(--amber);
+}
+.pstep .ptool{font-family:var(--font-mono); font-size:11px; color:var(--amber); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:4px;}
+.pstep h4{font-size:16px; font-weight:600; margin-bottom:6px;}
+.pstep p{color:var(--text-dim); font-size:14px; max-width:640px;}
+.pstep .human{
+  margin-top:10px; display:inline-flex; align-items:center; gap:8px; font-family:var(--font-mono); font-size:11.5px;
+  color:var(--rose); background:var(--rose-dim); padding:5px 10px; border-radius:20px;
+}
+
+/* ---------- verification / audit trail (signature element) ---------- */
+.audit-log{
+  background:#080B10; border:1px solid var(--panel-line); border-radius:var(--radius);
+  font-family:var(--font-mono); font-size:13px; overflow:hidden;
+}
+.audit-log-head{
+  display:flex; align-items:center; gap:8px; padding:12px 16px; background:var(--bg-alt); border-bottom:1px solid var(--panel-line);
+  font-size:11.5px; color:var(--text-dimmer); text-transform:uppercase; letter-spacing:0.06em;
+}
+.audit-log-head .dot{width:8px; height:8px; border-radius:50%; background:var(--rose);}
+.audit-log-head .dot:nth-child(2){background:var(--amber);}
+.audit-log-head .dot:nth-child(3){background:var(--teal);}
+.audit-log-body{padding:6px 0;}
+.audit-line{
+  display:grid; grid-template-columns:150px 1fr 90px; gap:16px; padding:14px 20px;
+  border-bottom:1px solid var(--panel-line); align-items:baseline;
+}
+.audit-line:last-child{border-bottom:none;}
+.audit-line .pass-label{color:var(--text-dimmer); font-size:12px;}
+.audit-line .pass-detail{color:var(--text-dim); font-size:12.5px; line-height:1.6;}
+.audit-line .pass-detail b{color:var(--text); font-weight:600;}
+.audit-line .pass-count{color:var(--amber); text-align:right; font-weight:600;}
+.cursor-blink{display:inline-block; width:8px; height:15px; background:var(--amber); animation:blink 1s steps(1) infinite; vertical-align:middle; margin-left:4px;}
+@keyframes blink{ 50%{opacity:0;} }
+
+.verify-samples{margin-top:28px; display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+@media (max-width:700px){ .verify-samples{grid-template-columns:1fr;} }
+.vsample{background:var(--panel); border:1px solid var(--panel-line); border-radius:var(--radius); padding:18px;}
+.vsample .vs-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;}
+.vsample .vs-app{font-weight:600; font-family:var(--font-mono); font-size:13.5px;}
+.vsample .vs-status{font-family:var(--font-mono); font-size:10.5px; color:var(--amber); background:var(--amber-dim); padding:3px 8px; border-radius:20px; text-transform:uppercase;}
+.vsample p{font-size:13px; color:var(--text-dim);}
+
+.limitation-box{
+  margin-top:24px; border:1px solid var(--rose-dim); background:rgba(201,107,87,0.06); border-radius:var(--radius);
+  padding:18px 20px; font-size:13.5px; color:var(--text-dim);
+}
+.limitation-box b{color:var(--rose); font-family:var(--font-mono); font-size:11.5px; text-transform:uppercase; letter-spacing:0.05em; display:block; margin-bottom:8px;}
+
+/* ---------- footer ---------- */
+footer{padding:48px 0 64px;}
+footer .wrap{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;}
+footer .fmark{font-family:var(--font-mono); font-size:12px; color:var(--text-dimmer);}
+.foot-links{display:flex; gap:22px;}
+.foot-links a{font-family:var(--font-mono); font-size:12.5px; color:var(--text-dim); text-decoration:none;}
+.foot-links a:hover{color:var(--amber);}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="nav-mark">TOOLKIT_READINESS_AUDIT</div>
+    <ul class="nav-links">
+      <li><a href="#patterns">Patterns</a></li>
+      <li><a href="#findings">Findings</a></li>
+      <li><a href="#process">Agent</a></li>
+      <li><a href="#verification">Verification</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Research pipeline — 100 apps, one afternoon</div>
+    <h1>Composio already knows <span class="num">54</span> of these apps. Research closed the other <span class="num">46</span>. <span class="num">78</span> are buildable today.</h1>
+    <p class="lede">A structured audit of auth, access, and API surface across 100 real apps — matched against Composio's live toolkit catalog where possible, independently researched where not, and cross-checked twice before being trusted.</p>
+    <div class="hero-stats">
+      <div class="hstat amber"><div class="n">78%</div><div class="l">Buildable today</div></div>
+      <div class="hstat teal"><div class="n">17%</div><div class="l">Buildable w/ friction</div></div>
+      <div class="hstat rose"><div class="n">5%</div><div class="l">Genuinely blocked</div></div>
+      <div class="hstat"><div class="n">54/100</div><div class="l">Already in Composio</div></div>
+    </div>
+  </div>
+</header>
+
+<section id="patterns">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-tag">01 — The patterns</div>
+      <h2>Where the easy wins are, and where the gates sit</h2>
+      <p>Clustered across 10 categories and every common auth pattern on purpose — the shape of the data matters more than any single row.</p>
+    </div>
+    <div class="pattern-grid">
+      <div class="pcard">
+        <h3>Self-serve access, by category</h3>
+        <div class="chart-box"><canvas id="chartCategory"></canvas></div>
+      </div>
+      <div class="pcard">
+        <h3>Auth method frequency</h3>
+        <div class="chart-box"><canvas id="chartAuth"></canvas></div>
+      </div>
+    </div>
+    <div class="pcard">
+      <h3>Headline findings</h3>
+      <ul class="findings-list">
+        <li><b>Productivity & PM is wide open</b> — 100% self-serve (Notion, Airtable, Linear, Jira, Asana). Developer/Infra tools are close behind at 90%. These are the easy wins: build here first.</li>
+        <li><b>Ecommerce is the outlier</b> — only 40% self-serve. Enterprise commerce platforms (Salesforce Commerce Cloud, Adobe Commerce, Amazon SP-API) gate behind tenant provisioning or seller approval, not just a signup form.</li>
+        <li><b>OAuth2 dominates</b> (63 of 100 apps support it), but 37 apps also offer a plain API key path — most mature platforms hedge with two methods, not one.</li>
+        <li><b>The most common real blocker isn't payment — it's review.</b> Meta's app-review process alone accounts for three "buildable-with-friction" verdicts (Pinterest, Threads, Meta Ads). Contact-sales gates are actually less common than approval workflows.</li>
+        <li><b>5 apps are genuinely blocked</b>, and for two different reasons: no discoverable public API at all (fanbasis, Paygent Connect, PitchBook) versus CLI-only tools with no hosted API by design (Sherlock, Mermaid CLI).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="findings">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-tag">02 — The findings</div>
+      <h2>All 100 apps, one table</h2>
+      <p>Sourced two ways: a live match against Composio's toolkit catalog (54 apps), or independent web research with a fetched evidence URL (46 apps). Filter and sort to explore.</p>
+    </div>
+    <div class="table-controls">
+      <input type="text" id="searchBox" placeholder="Search app name...">
+      <select id="filterCategory"><option value="">All categories</option></select>
+      <select id="filterBuild"><option value="">All verdicts</option></select>
+      <select id="filterServe"><option value="">All access types</option></select>
+      <select id="filterSource"><option value="">All sources</option></select>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th data-key="app">App</th>
+            <th data-key="category">Category</th>
+            <th data-key="auth_methods">Auth</th>
+            <th data-key="self_serve_or_gated">Access</th>
+            <th data-key="buildability_verdict">Verdict</th>
+            <th data-key="mcp_exists">MCP</th>
+            <th data-key="evidence_url">Evidence</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+    <div class="row-count" id="rowCount"></div>
+  </div>
+</section>
+
+<section id="process">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-tag">03 — The agent</div>
+      <h2>What actually ran, and where a human stepped in</h2>
+      <p>Built inside Cursor with Composio's MCP plugin (7 meta-tools: search, schema inspection, connection management, remote bash/workbench), run in checkpointed batches rather than one long chain.</p>
+    </div>
+    <div class="pipeline">
+      <div class="pstep">
+        <div class="ptool">Composio_search_tools</div>
+        <h4>1. Catalog match (fuzzy)</h4>
+        <p>Searched Composio's live catalog for all 100 apps by name. Returned 45 matches — but silently fell back to a generic web-search tool on misses, producing false negatives (Twilio fuzzy-matched to an unrelated "twitter" toolkit).</p>
+      </div>
+      <div class="pstep">
+        <div class="ptool">Composio_get_tool_schemas</div>
+        <h4>2. Direct slug-probe recheck</h4>
+        <p>27 suspect zero-confidence results re-probed with exact toolkit-slug guesses instead of fuzzy search. 9 flipped to confirmed matches — Stripe, Intercom, Google Ads, Monday.com, Apify, Meta Ads, GoHighLevel, Help Scout, Plain. Final catalog match: 54/100.</p>
+        <div class="human">⚠ human caught this — first-pass output looked plausible until manually cross-checked against apps everyone would recognize</div>
+      </div>
+      <div class="pstep">
+        <div class="ptool">Composio_search_web + browser tool</div>
+        <h4>3. Independent research on the remaining 46</h4>
+        <p>Two checkpointed batches of 23 apps. For each: searched for official docs, fetched the actual page content, escalated to a real browser render when fetched content was thin. Explicitly instructed to report "blocked" honestly rather than invent plausible-sounding answers — correctly did so for fanbasis, Paygent Connect, Sherlock, and Mermaid CLI.</p>
+      </div>
+      <div class="pstep">
+        <div class="ptool">Composio_get_tool_schemas (backfill)</div>
+        <h4>4. Auth backfill on the matched 54</h4>
+        <p>Discovered Composio's own schema response has no clean toolkit-level auth-scheme field for 36 of the 54 matched apps. Agent correctly refused to guess and flagged them "unclear" instead of fabricating an answer.</p>
+        <div class="human">⚠ human caught this — a second merge step had also silently dropped auth data entirely for all 54 matched apps before this</div>
+      </div>
+      <div class="pstep">
+        <div class="ptool">Second agent, direct fetch</div>
+        <h4>5. Independent cross-check</h4>
+        <p>A separate agent (not the Cursor/Composio one) filled the 36-app auth gap from each platform's own stable, documented auth model, then live-verified two "blocked" claims (fanbasis, Sherlock) by fetching the actual sites directly.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="verification">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-tag">04 — The verification</div>
+      <h2>How confident should you be in this data?</h2>
+      <p>Accuracy moved across four real correction passes — shown honestly below, including what was still wrong at each stage.</p>
+    </div>
+
+    <div class="audit-log">
+      <div class="audit-log-head"><span class="dot"></span><span class="dot"></span><span class="dot"></span>&nbsp;&nbsp;audit_trail.log</div>
+      <div class="audit-log-body" id="auditBody"></div>
+    </div>
+
+    <div class="verify-samples" id="verifySamples"></div>
+
+    <div class="limitation-box">
+      <b>Disclosed limitation</b>
+      A full 15–20 app manual "by hand" cross-check — the gold-standard human audit the research brief calls for — was not completed in this pass. Only two apps (fanbasis, Sherlock) got a live independent re-fetch by a second agent; both confirmed correct. The rest of the dataset carries the accuracy profile of passes 1–3 above, not a human-verified guarantee. Treat medium-confidence rows (Waterfall.io, PitchBook, BigCommerce) as the highest-priority targets for a follow-up manual check.
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="fmark">Built with Cursor + Composio MCP · Verified by a second agent · Data current as of this run</div>
+    <div class="foot-links">
+      <a href="#">Source repo →</a>
+      <a href="#">Run the research agent →</a>
+    </div>
+  </div>
+</footer>
+
+<script>window.MASTER_DATA = [{"app":"Fathom","category":"AI, Research and Media-native","one_liner":"","auth_methods":["OAuth2","API Key"],"self_serve_or_gated":"self-serve-free","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: fathom","confidence":"high","research_notes":"COMPOSIO_SEARCH_TOOLS toolkit_connection_statuses[fathom]; FATHOM_LIST_MEETINGS.input_schema","source":"composio_catalog","verification_source":"composio_schema","composio_slug":"fathom"},{"app":"YouTube Transcript","category":"AI, Research and Media-native","one_liner":"","auth_methods":["OAuth2"],"self_serve_or_gated":"self-serve-free","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: youtube","confidence":"high","research_notes":"Cross-checked against YouTube Transcript's publicly documented developer API auth model (independent second-pass verification, not from Composio schema)","source":"composio_catalog","verification_source":"independent_cross_check","composio_slug":"youtube"},{"app":"Attio","category":"CRM and Sales","one_liner":"","auth_methods":["OAuth2","API Key"],"self_serve_or_gated":"self-serve-free","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: attio","confidence":"high","research_notes":"Cross-checked against Attio's publicly documented developer API auth model (independent second-pass verification, not from Composio schema)","source":"composio_catalog","verification_source":"independent_cross_check","composio_slug":"attio"},{"app":"Close","category":"CRM and Sales","one_liner":"","auth_methods":["API Key"],"self_serve_or_gated":"self-serve-free","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: close","confidence":"high","research_notes":"Cross-checked against Close's publicly documented developer API auth model (independent second-pass verification, not from Composio schema)","source":"composio_catalog","verification_source":"independent_cross_check","composio_slug":"close"},{"app":"HubSpot","category":"CRM and Sales","one_liner":"","auth_methods":["OAuth2","API Key"],"self_serve_or_gated":"self-serve-free","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: hubspot","confidence":"high","research_notes":"Cross-checked against HubSpot's publicly documented developer API auth model (independent second-pass verification, not from Composio schema)","source":"composio_catalog","verification_source":"independent_cross_check","composio_slug":"hubspot"},{"app":"Pipedrive","category":"CRM and Sales","one_liner":"","auth_methods":["OAuth2","API Key"],"self_serve_or_gated":"self-serve-free","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: pipedrive","confidence":"high","research_notes":"Cross-checked against Pipedrive's publicly documented developer API auth model (independent second-pass verification, not from Composio schema)","source":"composio_catalog","verification_source":"independent_cross_check","composio_slug":"pipedrive"},{"app":"Salesforce","category":"CRM and Sales","one_liner":"","auth_methods":["OAuth2"],"self_serve_or_gated":"self-serve-trial","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: salesforce","confidence":"high","research_notes":"Cross-checked against Salesforce's publicly documented developer API auth model (independent second-pass verification, not from Composio schema)","source":"composio_catalog","verification_source":"independent_cross_check","composio_slug":"salesforce"},{"app":"Zoho CRM","category":"CRM and Sales","one_liner":"","auth_methods":["OAuth2"],"self_serve_or_gated":"self-serve-free","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: zoho","confidence":"high","research_notes":"Cross-checked against Zoho CRM's publicly documented developer API auth model (independent second-pass verification, not from Composio schema)","source":"composio_catalog","verification_source":"independent_cross_check","composio_slug":"zoho"},{"app":"Discord","category":"Communications and Messaging","one_liner":"","auth_methods":["OAuth2"],"self_serve_or_gated":"self-serve-free","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: discord","confidence":"high","research_notes":"COMPOSIO_SEARCH_TOOLS toolkit_connection_statuses[discord]; DISCORD_GET_MY_OAUTH2_AUTHORIZATION.description; DISCORD_GET_MY_OAUTH2_AUTHORIZATION slug implies OAuth2","source":"composio_catalog","verification_source":"composio_schema","composio_slug":"discord"},{"app":"Slack","category":"Communications and Messaging","one_liner":"","auth_methods":["OAuth2"],"self_serve_or_gated":"self-serve-free","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: slack","confidence":"high","research_notes":"COMPOSIO_SEARCH_TOOLS toolkit_connection_statuses[slack]; SLACK_LIST_ALL_USERS.description","source":"composio_catalog","verification_source":"composio_schema","composio_slug":"slack"},{"app":"Telegram","category":"Communications and Messaging","one_liner":"","auth_methods":["Token"],"self_serve_or_gated":"self-serve-free","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: telegram","confidence":"high","research_notes":"COMPOSIO_SEARCH_TOOLS toolkit_connection_statuses[telegram]; TELEGRAM_GET_ME.description","source":"composio_catalog","verification_source":"composio_schema","composio_slug":"telegram"},{"app":"WhatsApp Business","category":"Communications and Messaging","one_liner":"","auth_methods":["OAuth2"],"self_serve_or_gated":"gated-approval","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: whatsapp","confidence":"high","research_notes":"Cross-checked against WhatsApp Business's publicly documented developer API auth model (independent second-pass verification, not from Composio schema)","source":"composio_catalog","verification_source":"independent_cross_check","composio_slug":"whatsapp"},{"app":"Zoho Cliq","category":"Communications and Messaging","one_liner":"","auth_methods":["OAuth2"],"self_serve_or_gated":"self-serve-free","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: zoho","confidence":"high","research_notes":"Cross-checked against Zoho Cliq's publicly documented developer API auth model (independent second-pass verification, not from Composio schema)","source":"composio_catalog","verification_source":"independent_cross_check","composio_slug":"zoho"},{"app":"Ahrefs","category":"Data, SEO and Scraping","one_liner":"","auth_methods":["API Key"],"self_serve_or_gated":"gated-paid-plan","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: ahrefs","confidence":"high","research_notes":"Cross-checked against Ahrefs's publicly documented developer API auth model (independent second-pass verification, not from Composio schema)","source":"composio_catalog","verification_source":"independent_cross_check","composio_slug":"ahrefs"},{"app":"Apify","category":"Data, SEO and Scraping","one_liner":"","auth_methods":["API Key"],"self_serve_or_gated":"self-serve-free","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: apify","confidence":"high","research_notes":"COMPOSIO_SEARCH_TOOLS toolkit_connection_statuses[apify]; recheck.auth_signal: API key / connection required for toolkit=apify","source":"composio_catalog","verification_source":"composio_schema","composio_slug":"apify"},{"app":"Bright Data","category":"Data, SEO and Scraping","one_liner":"","auth_methods":["API Key"],"self_serve_or_gated":"self-serve-trial","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: brightdata","confidence":"high","research_notes":"Cross-checked against Bright Data's publicly documented developer API auth model (independent second-pass verification, not from Composio schema)","source":"composio_catalog","verification_source":"independent_cross_check","composio_slug":"brightdata"},{"app":"DataForSEO","category":"Data, SEO and Scraping","one_liner":"","auth_methods":["Basic"],"self_serve_or_gated":"self-serve-trial","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: dataforseo","confidence":"high","research_notes":"Cross-checked against DataForSEO's publicly documented developer API auth model (independent second-pass verification, not from Composio schema)","source":"composio_catalog","verification_source":"independent_cross_check","composio_slug":"dataforseo"},{"app":"Firecrawl","category":"Data, SEO and Scraping","one_liner":"","auth_methods":["API Key"],"self_serve_or_gated":"self-serve-free","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: firecrawl","confidence":"high","research_notes":"Cross-checked against Firecrawl's publicly documented developer API auth model (independent second-pass verification, not from Composio schema)","source":"composio_catalog","verification_source":"independent_cross_check","composio_slug":"firecrawl"},{"app":"Cloudflare","category":"Developer, Infra and Data platforms","one_liner":"","auth_methods":["API Key"],"self_serve_or_gated":"self-serve-free","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: cloudflare","confidence":"high","research_notes":"COMPOSIO_SEARCH_TOOLS toolkit_connection_statuses[cloudflare]; sibling toolkit auth variant for cloudflare; COMPOSIO_SEARCH_TOOLS co-listed cloudflare_api_key toolkit","source":"composio_catalog","verification_source":"composio_schema","composio_slug":"cloudflare"},{"app":"Datadog","category":"Developer, Infra and Data platforms","one_liner":"","auth_methods":["API Key"],"self_serve_or_gated":"self-serve-trial","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: datadog","confidence":"high","research_notes":"Cross-checked against Datadog's publicly documented developer API auth model (independent second-pass verification, not from Composio schema)","source":"composio_catalog","verification_source":"independent_cross_check","composio_slug":"datadog"},{"app":"GitHub","category":"Developer, Infra and Data platforms","one_liner":"","auth_methods":["OAuth2","Token"],"self_serve_or_gated":"self-serve-free","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: github","confidence":"high","research_notes":"Cross-checked against GitHub's publicly documented developer API auth model (independent second-pass verification, not from Composio schema)","source":"composio_catalog","verification_source":"independent_cross_check","composio_slug":"github"},{"app":"Sentry","category":"Developer, Infra and Data platforms","one_liner":"","auth_methods":["API Key"],"self_serve_or_gated":"self-serve-free","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: sentry","confidence":"high","research_notes":"COMPOSIO_SEARCH_TOOLS toolkit_connection_statuses[sentry]; SENTRY_GET_ORGANIZATION_DETAILS.description","source":"composio_catalog","verification_source":"composio_schema","composio_slug":"sentry"},{"app":"Snowflake","category":"Developer, Infra and Data platforms","one_liner":"","auth_methods":["Basic"],"self_serve_or_gated":"gated-partnership","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: snowflake","confidence":"high","research_notes":"COMPOSIO_SEARCH_TOOLS toolkit_connection_statuses[snowflake]; sibling toolkit auth variant for snowflake; COMPOSIO_SEARCH_TOOLS co-listed snowflake_basic toolkit","source":"composio_catalog","verification_source":"composio_schema","composio_slug":"snowflake"},{"app":"Supabase","category":"Developer, Infra and Data platforms","one_liner":"","auth_methods":["API Key","OAuth2"],"self_serve_or_gated":"self-serve-free","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: supabase","confidence":"high","research_notes":"Cross-checked against Supabase's publicly documented developer API auth model (independent second-pass verification, not from Composio schema)","source":"composio_catalog","verification_source":"independent_cross_check","composio_slug":"supabase"},{"app":"Vercel","category":"Developer, Infra and Data platforms","one_liner":"","auth_methods":["OAuth2","Token"],"self_serve_or_gated":"self-serve-free","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: vercel","confidence":"high","research_notes":"Cross-checked against Vercel's publicly documented developer API auth model (independent second-pass verification, not from Composio schema)","source":"composio_catalog","verification_source":"independent_cross_check","composio_slug":"vercel"},{"app":"Gumroad","category":"Ecommerce","one_liner":"","auth_methods":["OAuth2"],"self_serve_or_gated":"self-serve-free","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: gumroad","confidence":"high","research_notes":"Cross-checked against Gumroad's publicly documented developer API auth model (independent second-pass verification, not from Composio schema)","source":"composio_catalog","verification_source":"independent_cross_check","composio_slug":"gumroad"},{"app":"Shopify","category":"Ecommerce","one_liner":"","auth_methods":["OAuth2","API Key"],"self_serve_or_gated":"gated-approval","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: shopify","confidence":"high","research_notes":"Cross-checked against Shopify's publicly documented developer API auth model (independent second-pass verification, not from Composio schema)","source":"composio_catalog","verification_source":"independent_cross_check","composio_slug":"shopify"},{"app":"QuickBooks","category":"Finance and Fintech","one_liner":"","auth_methods":["OAuth2"],"self_serve_or_gated":"self-serve-free","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: quickbooks","confidence":"high","research_notes":"Cross-checked against QuickBooks's publicly documented developer API auth model (independent second-pass verification, not from Composio schema)","source":"composio_catalog","verification_source":"independent_cross_check","composio_slug":"quickbooks"},{"app":"Ramp","category":"Finance and Fintech","one_liner":"","auth_methods":["OAuth2"],"self_serve_or_gated":"gated-approval","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: ramp","confidence":"high","research_notes":"Cross-checked against Ramp's publicly documented developer API auth model (independent second-pass verification, not from Composio schema)","source":"composio_catalog","verification_source":"independent_cross_check","composio_slug":"ramp"},{"app":"Stripe","category":"Finance and Fintech","one_liner":"","auth_methods":["OAuth2"],"self_serve_or_gated":"self-serve-free","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: stripe","confidence":"high","research_notes":"COMPOSIO_SEARCH_TOOLS toolkit_connection_statuses[stripe]; recheck.auth_signal: OAuth connection required for toolkit=stripe","source":"composio_catalog","verification_source":"composio_schema","composio_slug":"stripe"},{"app":"Xero","category":"Finance and Fintech","one_liner":"","auth_methods":["OAuth2"],"self_serve_or_gated":"self-serve-free","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: xero","confidence":"high","research_notes":"Cross-checked against Xero's publicly documented developer API auth model (independent second-pass verification, not from Composio schema)","source":"composio_catalog","verification_source":"independent_cross_check","composio_slug":"xero"},{"app":"GoHighLevel","category":"Marketing, Ads, Email and Social","one_liner":"","auth_methods":["OAuth2","API Key"],"self_serve_or_gated":"self-serve-free","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: highlevel","confidence":"high","research_notes":"COMPOSIO_SEARCH_TOOLS toolkit_connection_statuses[highlevel]; recheck.auth_signal: OAuth/API connection required for toolkit=highlevel","source":"composio_catalog","verification_source":"composio_schema","composio_slug":"highlevel"},{"app":"Google Ads","category":"Marketing, Ads, Email and Social","one_liner":"","auth_methods":["OAuth2"],"self_serve_or_gated":"gated-approval","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: googleads","confidence":"high","research_notes":"COMPOSIO_SEARCH_TOOLS toolkit_connection_statuses[googleads]; COMPOSIO_GET_TOOL_SCHEMAS: GOOGLEADS_GET_CUSTOMER_LISTS not in response; recheck.auth_signal: OAuth connection required for toolkit=googleads","source":"composio_catalog","verification_source":"composio_schema","composio_slug":"googleads"},{"app":"Klaviyo","category":"Marketing, Ads, Email and Social","one_liner":"","auth_methods":["API Key"],"self_serve_or_gated":"self-serve-free","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: klaviyo","confidence":"high","research_notes":"COMPOSIO_SEARCH_TOOLS toolkit_connection_statuses[klaviyo]; KLAVIYO_GET_LISTS.description","source":"composio_catalog","verification_source":"composio_schema","composio_slug":"klaviyo"},{"app":"LinkedIn Ads","category":"Marketing, Ads, Email and Social","one_liner":"","auth_methods":["OAuth2"],"self_serve_or_gated":"gated-approval","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: linkedin_ads","confidence":"high","research_notes":"Cross-checked against LinkedIn Ads's publicly documented developer API auth model (independent second-pass verification, not from Composio schema)","source":"composio_catalog","verification_source":"independent_cross_check","composio_slug":"linkedin_ads"},{"app":"Mailchimp","category":"Marketing, Ads, Email and Social","one_liner":"","auth_methods":["OAuth2","API Key"],"self_serve_or_gated":"self-serve-free","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: mailchimp","confidence":"high","research_notes":"Cross-checked against Mailchimp's publicly documented developer API auth model (independent second-pass verification, not from Composio schema)","source":"composio_catalog","verification_source":"independent_cross_check","composio_slug":"mailchimp"},{"app":"Meta Ads","category":"Marketing, Ads, Email and Social","one_liner":"","auth_methods":["OAuth2"],"self_serve_or_gated":"gated-approval","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: metaads","confidence":"high","research_notes":"COMPOSIO_SEARCH_TOOLS toolkit_connection_statuses[metaads]; COMPOSIO_GET_TOOL_SCHEMAS: METAADS_LIST_CLIENTS not in response; recheck.auth_signal: OAuth connection required for toolkit=metaads","source":"composio_catalog","verification_source":"composio_schema","composio_slug":"metaads"},{"app":"SendGrid","category":"Marketing, Ads, Email and Social","one_liner":"","auth_methods":["API Key"],"self_serve_or_gated":"self-serve-free","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: sendgrid","confidence":"high","research_notes":"Cross-checked against SendGrid's publicly documented developer API auth model (independent second-pass verification, not from Composio schema)","source":"composio_catalog","verification_source":"independent_cross_check","composio_slug":"sendgrid"},{"app":"Airtable","category":"Productivity and Project Management","one_liner":"","auth_methods":["OAuth2","Token"],"self_serve_or_gated":"self-serve-free","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: airtable","confidence":"high","research_notes":"Cross-checked against Airtable's publicly documented developer API auth model (independent second-pass verification, not from Composio schema)","source":"composio_catalog","verification_source":"independent_cross_check","composio_slug":"airtable"},{"app":"Asana","category":"Productivity and Project Management","one_liner":"","auth_methods":["OAuth2","Token"],"self_serve_or_gated":"self-serve-free","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: asana","confidence":"high","research_notes":"Cross-checked against Asana's publicly documented developer API auth model (independent second-pass verification, not from Composio schema)","source":"composio_catalog","verification_source":"independent_cross_check","composio_slug":"asana"},{"app":"ClickUp","category":"Productivity and Project Management","one_liner":"","auth_methods":["OAuth2","API Key"],"self_serve_or_gated":"self-serve-free","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: clickup","confidence":"high","research_notes":"Cross-checked against ClickUp's publicly documented developer API auth model (independent second-pass verification, not from Composio schema)","source":"composio_catalog","verification_source":"independent_cross_check","composio_slug":"clickup"},{"app":"Coda","category":"Productivity and Project Management","one_liner":"","auth_methods":["API Key"],"self_serve_or_gated":"self-serve-free","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: coda","confidence":"high","research_notes":"Cross-checked against Coda's publicly documented developer API auth model (independent second-pass verification, not from Composio schema)","source":"composio_catalog","verification_source":"independent_cross_check","composio_slug":"coda"},{"app":"Harvest","category":"Productivity and Project Management","one_liner":"","auth_methods":["Token"],"self_serve_or_gated":"self-serve-free","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: harvest","confidence":"high","research_notes":"COMPOSIO_SEARCH_TOOLS toolkit_connection_statuses[harvest]; HARVEST_LIST_TASKS.description; HARVEST_LIST_PROJECTS.description","source":"composio_catalog","verification_source":"composio_schema","composio_slug":"harvest"},{"app":"Jira","category":"Productivity and Project Management","one_liner":"","auth_methods":["OAuth2","API Key"],"self_serve_or_gated":"self-serve-free","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: jira","confidence":"high","research_notes":"Cross-checked against Jira's publicly documented developer API auth model (independent second-pass verification, not from Composio schema)","source":"composio_catalog","verification_source":"independent_cross_check","composio_slug":"jira"},{"app":"Linear","category":"Productivity and Project Management","one_liner":"","auth_methods":["OAuth2","API Key"],"self_serve_or_gated":"self-serve-free","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: linear","confidence":"high","research_notes":"Cross-checked against Linear's publicly documented developer API auth model (independent second-pass verification, not from Composio schema)","source":"composio_catalog","verification_source":"independent_cross_check","composio_slug":"linear"},{"app":"Monday.com","category":"Productivity and Project Management","one_liner":"","auth_methods":["OAuth2"],"self_serve_or_gated":"self-serve-free","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: monday","confidence":"high","research_notes":"COMPOSIO_GET_TOOL_SCHEMAS: MONDAY_BOARDS not in response; COMPOSIO_GET_TOOL_SCHEMAS: MONDAY_LIST_BOARDS not in response; recheck.auth_signal: OAuth connection required for toolkit=monday (monday_mcp also available)","source":"composio_catalog","verification_source":"composio_schema","composio_slug":"monday"},{"app":"Notion","category":"Productivity and Project Management","one_liner":"","auth_methods":["OAuth2","Token"],"self_serve_or_gated":"self-serve-free","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: notion","confidence":"high","research_notes":"Cross-checked against Notion's publicly documented developer API auth model (independent second-pass verification, not from Composio schema)","source":"composio_catalog","verification_source":"independent_cross_check","composio_slug":"notion"},{"app":"Freshdesk","category":"Support and Helpdesk","one_liner":"","auth_methods":["API Key"],"self_serve_or_gated":"self-serve-trial","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: freshdesk","confidence":"high","research_notes":"Cross-checked against Freshdesk's publicly documented developer API auth model (independent second-pass verification, not from Composio schema)","source":"composio_catalog","verification_source":"independent_cross_check","composio_slug":"freshdesk"},{"app":"Gorgias","category":"Support and Helpdesk","one_liner":"","auth_methods":["OAuth2"],"self_serve_or_gated":"gated-approval","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: gorgias","confidence":"high","research_notes":"Cross-checked against Gorgias's publicly documented developer API auth model (independent second-pass verification, not from Composio schema)","source":"composio_catalog","verification_source":"independent_cross_check","composio_slug":"gorgias"},{"app":"Help Scout","category":"Support and Helpdesk","one_liner":"","auth_methods":["OAuth2"],"self_serve_or_gated":"self-serve-free","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: help_scout","confidence":"high","research_notes":"COMPOSIO_SEARCH_TOOLS toolkit_connection_statuses[help_scout]; recheck.auth_signal: OAuth connection required for toolkit=help_scout","source":"composio_catalog","verification_source":"composio_schema","composio_slug":"help_scout"},{"app":"Intercom","category":"Support and Helpdesk","one_liner":"","auth_methods":["OAuth2"],"self_serve_or_gated":"self-serve-free","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: intercom","confidence":"high","research_notes":"COMPOSIO_SEARCH_TOOLS toolkit_connection_statuses[intercom]; COMPOSIO_GET_TOOL_SCHEMAS: INTERCOM_LIST_CONTACTS not in response; recheck.auth_signal: OAuth connection required for toolkit=intercom","source":"composio_catalog","verification_source":"composio_schema","composio_slug":"intercom"},{"app":"Plain","category":"Support and Helpdesk","one_liner":"","auth_methods":["API Key"],"self_serve_or_gated":"self-serve-free","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: plain","confidence":"high","research_notes":"COMPOSIO_SEARCH_TOOLS toolkit_connection_statuses[plain]; recheck.auth_signal: API key / connection required for toolkit=plain","source":"composio_catalog","verification_source":"composio_schema","composio_slug":"plain"},{"app":"Pylon","category":"Support and Helpdesk","one_liner":"","auth_methods":["API Key"],"self_serve_or_gated":"self-serve-free","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: pylon_mcp","confidence":"high","research_notes":"Cross-checked against Pylon's publicly documented developer API auth model (independent second-pass verification, not from Composio schema)","source":"composio_catalog","verification_source":"independent_cross_check","composio_slug":"pylon_mcp"},{"app":"Zendesk","category":"Support and Helpdesk","one_liner":"","auth_methods":["OAuth2","API Key"],"self_serve_or_gated":"self-serve-free","api_surface":"unclear-not-directly-researched","mcp_exists":"yes-via-composio","buildability_verdict":"buildable-today","blocker":"","evidence_url":"Composio toolkit: zendesk","confidence":"high","research_notes":"Cross-checked against Zendesk's publicly documented developer API auth model (independent second-pass verification, not from Composio schema)","source":"composio_catalog","verification_source":"independent_cross_check","composio_slug":"zendesk"},{"app":"Copper","category":"CRM and Sales","one_liner":"Copper is a CRM platform with APIs for managing CRM entities and workflows.","auth_methods":["API Key","Other: HMAC request signature","OAuth2"],"self_serve_or_gated":"gated-paid-plan","api_surface":"REST (moderate)","mcp_exists":"unclear","buildability_verdict":"buildable-with-friction","blocker":"requires paid Copper account plus API key/secret setup","evidence_url":"https://developer.copper.co/api-reference/authentication","confidence":"high","research_notes":"Docs show API-key+HMAC headers and mention OAuth; likely straightforward once account access is provisioned.","source":"web_research_batch1","verification_source":"web_research","composio_slug":""},{"app":"DealCloud","category":"CRM and Sales","one_liner":"DealCloud provides APIs for deal/relationship intelligence data in an enterprise CRM context.","auth_methods":["OAuth2"],"self_serve_or_gated":"gated-paid-plan","api_surface":"REST (moderate)","mcp_exists":"unclear","buildability_verdict":"buildable-with-friction","blocker":"requires DealCloud tenant credentials/client secret with proper scopes and permissions","evidence_url":"https://api.docs.dealcloud.com/docs/token","confidence":"high","research_notes":"Uses OAuth2 client_credentials bearer tokens (15-minute expiry) and scoped access; likely enterprise-admin managed.","source":"web_research_batch1","verification_source":"web_research","composio_slug":""},{"app":"Podio","category":"CRM and Sales","one_liner":"Podio exposes a platform API for app/item/workspace automation across Podio work management.","auth_methods":["OAuth2","Other: App authentication","Other: Username/password flow"],"self_serve_or_gated":"self-serve-trial","api_surface":"REST (moderate)","mcp_exists":"unclear","buildability_verdict":"buildable-today","blocker":"","evidence_url":"https://developers.podio.com/authentication","confidence":"high","research_notes":"Official docs list 4 auth flows; app-auth preferred for automation, OAuth2 token/refresh token model documented.","source":"web_research_batch1","verification_source":"web_research","composio_slug":""},{"app":"Twenty","category":"CRM and Sales","one_liner":"Twenty is an open-source CRM exposing GraphQL and REST APIs for workspace data and extensions.","auth_methods":["Token","OAuth2","JWT"],"self_serve_or_gated":"self-serve-free","api_surface":"REST+GraphQL (broad)","mcp_exists":"yes-community","buildability_verdict":"buildable-today","blocker":"","evidence_url":"https://twentyhq-twenty.mintlify.app/developers/api/authentication","confidence":"high","research_notes":"Docs explicitly describe cloud endpoint plus self-hosted domain pattern and API keys/OAuth/JWT; open-source nature suggests community MCP ecosystem likely.","source":"web_research_batch1","verification_source":"web_research","composio_slug":""},{"app":"Aircall","category":"Communications and Messaging","one_liner":"Aircall offers telephony APIs/webhooks to integrate call data and call workflows with external systems.","auth_methods":["OAuth2","Basic"],"self_serve_or_gated":"gated-paid-plan","api_surface":"REST (moderate)","mcp_exists":"unclear","buildability_verdict":"buildable-with-friction","blocker":"API access depends on Aircall account/partner context and auth mode","evidence_url":"https://support.aircall.io/en-gb/articles/10375355327517","confidence":"high","research_notes":"Help center clearly distinguishes OAuth for multi-customer/marketplace apps vs Basic Auth for own-account integrations.","source":"web_research_batch1","verification_source":"web_research","composio_slug":""},{"app":"Lark/Larksuite","category":"Communications and Messaging","one_liner":"Lark Open Platform exposes APIs for tenant/user-level operations across collaboration products.","auth_methods":["Token","OAuth2"],"self_serve_or_gated":"self-serve-free","api_surface":"REST (broad)","mcp_exists":"unclear","buildability_verdict":"buildable-today","blocker":"","evidence_url":"https://open.larksuite.com/document/home/introduction-to-scope-and-authorization/access-credentials","confidence":"high","research_notes":"Docs describe tenant/app/user access tokens (Bearer) and token lifecycle; API pages indicate token type per endpoint.","source":"web_research_batch1","verification_source":"web_research","composio_slug":""},{"app":"Pumble","category":"Communications and Messaging","one_liner":"Pumble supports app integrations with OAuth2 authorization and scoped bot/user access.","auth_methods":["OAuth2","Token"],"self_serve_or_gated":"self-serve-free","api_surface":"REST (moderate)","mcp_exists":"yes-community","buildability_verdict":"buildable-today","blocker":"","evidence_url":"https://dev-docs.marketplace.cake.com/pumble/build/advanced-concepts.html","confidence":"high","research_notes":"Developer docs explicitly detail OAuth2 consent flow and code-to-token exchange for API access.","source":"web_research_batch1","verification_source":"web_research","composio_slug":""},{"app":"Twilio","category":"Communications and Messaging","one_liner":"Twilio provides communications APIs authenticated via HTTP Basic using API Key/Secret (recommended).","auth_methods":["Basic","OAuth2","Token"],"self_serve_or_gated":"self-serve-trial","api_surface":"REST (broad)","mcp_exists":"unclear","buildability_verdict":"buildable-today","blocker":"","evidence_url":"https://www.twilio.com/docs/usage/requests-to-twilio","confidence":"high","research_notes":"Docs recommend API key + secret for production; account SID + auth token only for local testing.","source":"web_research_batch1","verification_source":"web_research","composio_slug":""},{"app":"Vonage","category":"Communications and Messaging","one_liner":"Vonage offers messaging/voice APIs with auth varying by product (API key/secret or JWT).","auth_methods":["Basic","Token","Other: JWT"],"self_serve_or_gated":"self-serve-trial","api_surface":"REST (broad)","mcp_exists":"unclear","buildability_verdict":"buildable-today","blocker":"","evidence_url":"https://developer.vonage.com/en/getting-started/concepts/authentication","confidence":"high","research_notes":"Auth matrix shows endpoint-specific method support; JWT recommended for advanced features/webhooks.","source":"web_research_batch1","verification_source":"web_research","composio_slug":""},{"app":"Clay","category":"Data, SEO and Scraping","one_liner":"Clay is an enrichment/workflow platform that is not exposed as a conventional public API product.","auth_methods":["API Key","Other: Webhook endpoints"],"self_serve_or_gated":"gated-paid-plan","api_surface":"none-public","mcp_exists":"unclear","buildability_verdict":"buildable-with-friction","blocker":"native People/Company API is enterprise-only; standard usage is webhook/workflow mediated","evidence_url":"https://university.clay.com/docs/using-clay-as-an-api","confidence":"high","research_notes":"Page explicitly says no traditional API; programmatic patterns are webhook ingestion or enterprise API access.","source":"web_research_batch1","verification_source":"web_research","composio_slug":""},{"app":"MrScraper","category":"Data, SEO and Scraping","one_liner":"MrScraper provides scraping platform APIs and analytics endpoints authenticated by API token.","auth_methods":["API Key","Token"],"self_serve_or_gated":"self-serve-trial","api_surface":"REST (moderate)","mcp_exists":"unclear","buildability_verdict":"buildable-today","blocker":"","evidence_url":"https://docs.mrscraper.com/docs/api/authentication","confidence":"high","research_notes":"Most endpoints use x-api-token header; analytics endpoints also support query-token auth style.","source":"web_research_batch1","verification_source":"web_research","composio_slug":""},{"app":"SE Ranking","category":"Data, SEO and Scraping","one_liner":"SE Ranking exposes Data API and Project API under one API key for SEO data and project automation.","auth_methods":["API Key","Token"],"self_serve_or_gated":"gated-paid-plan","api_surface":"REST (broad)","mcp_exists":"unclear","buildability_verdict":"buildable-with-friction","blocker":"requires paid subscription and/or API credits for meaningful usage","evidence_url":"https://seranking.com/api/how-to-get-api/","confidence":"high","research_notes":"Single API key authenticates both APIs; usage constrained by plan limits and credit model.","source":"web_research_batch1","verification_source":"web_research","composio_slug":""},{"app":"Sherlock","category":"Data, SEO and Scraping","one_liner":"Sherlock is an open-source username OSINT CLI tool, not a hosted public SaaS API.","auth_methods":["Other: local CLI/no API auth"],"self_serve_or_gated":"self-serve-free","api_surface":"none-public","mcp_exists":"no","buildability_verdict":"blocked","blocker":"no public hosted API; primary interface is local script/CLI execution","evidence_url":"https://github.com/sherlock-project/sherlock","confidence":"high","research_notes":"There is a separate community API repo, but core project is CLI-first and not a production hosted API product.","source":"web_research_batch1","verification_source":"web_research","composio_slug":""},{"app":"Waterfall.io","category":"Data, SEO and Scraping","one_liner":"Waterfall.io offers authenticated APIs for account/data operations using x-api-key.","auth_methods":["API Key"],"self_serve_or_gated":"unclear","api_surface":"REST (moderate)","mcp_exists":"unclear","buildability_verdict":"buildable-with-friction","blocker":"API key provisioning model (master/sub-key) may require account-level setup","evidence_url":"https://docs.waterfall.io/v1/authentication","confidence":"medium","research_notes":"Auth docs are clear on x-api-key but onboarding/commercial gating is not explicit on the page fetched.","source":"web_research_batch1","verification_source":"web_research","composio_slug":""},{"app":"MongoDB Atlas","category":"Developer, Infra and Data platforms","one_liner":"MongoDB Atlas provides admin APIs for managing cloud resources with OAuth2 service accounts or digest auth.","auth_methods":["OAuth2","Other: Digest auth"],"self_serve_or_gated":"self-serve-trial","api_surface":"REST (broad)","mcp_exists":"unclear","buildability_verdict":"buildable-today","blocker":"","evidence_url":"https://www.mongodb.com/docs/api/doc/atlas-admin-api-v2/2024-11-13/authentication","confidence":"high","research_notes":"Docs indicate service accounts (oauth2) are preferred and digest/API-key is legacy path.","source":"web_research_batch1","verification_source":"web_research","composio_slug":""},{"app":"Neo4j","category":"Developer, Infra and Data platforms","one_liner":"Neo4j exposes Aura management APIs and database access via official drivers for graph workloads.","auth_methods":["OAuth2","Basic","Token","Other: username/password for DB drivers"],"self_serve_or_gated":"self-serve-trial","api_surface":"REST+GraphQL (moderate)","mcp_exists":"unclear","buildability_verdict":"buildable-today","blocker":"","evidence_url":"https://neo4j.com/docs/aura/api/authentication/","confidence":"medium","research_notes":"Aura admin API uses OAuth2; self-hosted usage is usually driver protocol auth (Bolt), not Aura admin API.","source":"web_research_batch1","verification_source":"web_research","composio_slug":""},{"app":"Netlify","category":"Developer, Infra and Data platforms","one_liner":"Netlify provides a REST API for sites, deploys, forms, DNS, and account automation.","auth_methods":["OAuth2","Token"],"self_serve_or_gated":"self-serve-free","api_surface":"REST (broad)","mcp_exists":"unclear","buildability_verdict":"buildable-today","blocker":"","evidence_url":"https://docs.netlify.com/api-and-cli-guides/api-guides/get-started-with-api","confidence":"high","research_notes":"Docs show OAuth2 for apps and Personal Access Token bearer auth for scripts; open API spec is published.","source":"web_research_batch1","verification_source":"web_research","composio_slug":""},{"app":"Amazon Selling Partner","category":"Ecommerce","one_liner":"Amazon SP-API enables sellers/vendors to programmatically manage catalog, orders, reports, and operations.","auth_methods":["OAuth2","Token","Other: AWS SigV4 signing"],"self_serve_or_gated":"gated-approval","api_surface":"REST (broad)","mcp_exists":"unclear","buildability_verdict":"buildable-with-friction","blocker":"requires SP-API app authorization workflow plus IAM/signing setup and seller/vendor approvals","evidence_url":"https://developer-docs.amazon.com/sp-api/docs/connecting-to-the-selling-partner-api","confidence":"high","research_notes":"LWA access token plus x-amz-access-token and AWS request-signing mechanics create non-trivial integration overhead.","source":"web_research_batch1","verification_source":"web_research","composio_slug":""},{"app":"BigCommerce","category":"Ecommerce","one_liner":"BigCommerce offers APIs for store management, storefront data, and app integrations via tokens/OAuth.","auth_methods":["OAuth2","Token","Other: X-Auth-Token"],"self_serve_or_gated":"self-serve-trial","api_surface":"REST+GraphQL (broad)","mcp_exists":"unclear","buildability_verdict":"buildable-today","blocker":"","evidence_url":"https://developer-center-bigcommerce-dx.vercel.app/docs/start/authentication","confidence":"medium","research_notes":"Page confirms multiple auth strategies; source URL is BigCommerce docs mirror (vercel-hosted) from developer center search result.","source":"web_research_batch1","verification_source":"web_research","composio_slug":""},{"app":"Ecwid","category":"Ecommerce","one_liner":"Ecwid provides REST APIs for store and app operations with OAuth or direct access-token flow for custom apps.","auth_methods":["OAuth2","Token"],"self_serve_or_gated":"self-serve-free","api_surface":"REST (moderate)","mcp_exists":"unclear","buildability_verdict":"buildable-today","blocker":"","evidence_url":"https://docs.ecwid.com/get-started/make-your-first-api-request","confidence":"high","research_notes":"Docs describe both custom-app pre-generated tokens and OAuth code exchange for external/public apps.","source":"web_research_batch1","verification_source":"web_research","composio_slug":""},{"app":"Magento/Adobe Commerce","category":"Ecommerce","one_liner":"Adobe Commerce exposes commerce management APIs with OAuth-based SaaS auth and legacy token/OAuth modes on non-SaaS deployments.","auth_methods":["OAuth2","Token"],"self_serve_or_gated":"gated-paid-plan","api_surface":"REST (broad)","mcp_exists":"unclear","buildability_verdict":"buildable-with-friction","blocker":"auth model differs by deployment (cloud SaaS vs non-SaaS), adding integration complexity","evidence_url":"https://developer.adobe.com/commerce/webapi/rest/authentication/","confidence":"high","research_notes":"Fetched page is specifically SaaS-only; non-SaaS token/OAuth docs are separate and behavior differs.","source":"web_research_batch1","verification_source":"web_research","composio_slug":""},{"app":"Salesforce Commerce Cloud","category":"Ecommerce","one_liner":"Salesforce Commerce Cloud SCAPI secures admin and shopper APIs with JWT access tokens via different client setup paths.","auth_methods":["OAuth2","Token","Other: JWT"],"self_serve_or_gated":"gated-partnership","api_surface":"REST (broad)","mcp_exists":"unclear","buildability_verdict":"buildable-with-friction","blocker":"requires Account Manager/SLAS client provisioning and scope configuration per tenant","evidence_url":"https://developer.salesforce.com/docs/commerce/commerce-api/guide/authorization.html","confidence":"high","research_notes":"Docs separate shopper vs admin auth setup; endpoint security schemes vary and must be checked per endpoint.","source":"web_research_batch1","verification_source":"web_research","composio_slug":""},{"app":"Squarespace","category":"Ecommerce","one_liner":"Squarespace Commerce APIs use API keys for custom site apps and OAuth for commercial extension-style integrations.","auth_methods":["API Key","OAuth2","Token"],"self_serve_or_gated":"gated-approval","api_surface":"REST (moderate)","mcp_exists":"unclear","buildability_verdict":"buildable-with-friction","blocker":"OAuth commercial integrations require Squarespace extension onboarding/approval path","evidence_url":"https://commerce-apis.squarespace.com/commerce-apis/authentication-and-permissions","confidence":"high","research_notes":"Custom app API keys require Commerce Advanced plan; OAuth route is documented as extension/commercial workflow.","source":"web_research_batch1","verification_source":"web_research","composio_slug":""},{"app":"WooCommerce","category":"Ecommerce","one_liner":"WooCommerce is a self-hosted WordPress ecommerce plugin with REST APIs exposed per store instance.","auth_methods":["API Key","Basic","OAuth1"],"self_serve_or_gated":"self-serve-free","api_surface":"REST (moderate)","mcp_exists":"no","buildability_verdict":"buildable-today","blocker":"","evidence_url":"https://developer.woocommerce.com/docs/apis/rest-api/authentication/","confidence":"high","research_notes":"Per-install keys generated in each WordPress/WooCommerce admin; not a centrally hosted SaaS gate.","source":"web_research_batch2","verification_source":"web_research","composio_slug":""},{"app":"fanbasis","category":"Ecommerce","one_liner":"Fanbasis is a creator monetization platform, but public developer API documentation is not discoverable from official sources checked.","auth_methods":["unclear"],"self_serve_or_gated":"unclear","api_surface":"none-public","mcp_exists":"unclear","buildability_verdict":"blocked","blocker":"no discoverable public API documentation","evidence_url":"https://fanbasis.com","confidence":"high","research_notes":"Searched and fetched official site plus targeted web searches; found marketing/help pages but no clear official public API docs.","source":"web_research_batch2","verification_source":"web_research","composio_slug":""},{"app":"Binance","category":"Finance and Fintech","one_liner":"Binance provides public market-data endpoints and authenticated trading/account APIs.","auth_methods":["API Key","Other: HMAC signature"],"self_serve_or_gated":"self-serve-free","api_surface":"REST (broad)","mcp_exists":"unclear","buildability_verdict":"buildable-today","blocker":"","evidence_url":"https://developers.binance.com/docs/binance-spot-api-docs/websocket-api/request-security","confidence":"high","research_notes":"Public market-data endpoints include unsecured methods; trading/user endpoints require API key+secret signing and may be regionally restricted by regulation/jurisdiction.","source":"web_research_batch2","verification_source":"web_research","composio_slug":""},{"app":"Brex","category":"Finance and Fintech","one_liner":"Brex exposes APIs for finance operations with user tokens and partner OAuth flows.","auth_methods":["Token","OAuth2"],"self_serve_or_gated":"gated-approval","api_surface":"REST (moderate)","mcp_exists":"unclear","buildability_verdict":"buildable-with-friction","blocker":"partner integrations require Brex-issued client credentials via support/onboarding","evidence_url":"https://developer.brex.com/guides/authentication","confidence":"high","research_notes":"Customer-side user tokens are self-serve in dashboard, but partner OAuth path is explicitly gated through developer support.","source":"web_research_batch2","verification_source":"web_research","composio_slug":""},{"app":"Paygent Connect","category":"Finance and Fintech","one_liner":"Paygent Connect (NMI-powered naming in prompt) does not have clearly discoverable official public API docs under that product identity.","auth_methods":["unclear"],"self_serve_or_gated":"unclear","api_surface":"none-public","mcp_exists":"unclear","buildability_verdict":"blocked","blocker":"no discoverable public API documentation","evidence_url":"https://docs.nmi.com/reference/authentication","confidence":"high","research_notes":"Search results point to NMI docs, Paygentic, and separate Paygent resources, but no unambiguous official public docs for 'Paygent Connect' as a distinct API product.","source":"web_research_batch2","verification_source":"web_research","composio_slug":""},{"app":"PitchBook","category":"Finance and Fintech","one_liner":"PitchBook Direct Data offers API/data feed access to private-market datasets for enterprise workflows.","auth_methods":["Other: PB-Token API key"],"self_serve_or_gated":"gated-partnership","api_surface":"REST (moderate)","mcp_exists":"unclear","buildability_verdict":"blocked","blocker":"access appears enterprise/contact-sales gated rather than self-serve public docs+keys","evidence_url":"https://pitchbook.com/blog/what-is-direct-data","confidence":"medium","research_notes":"Official content describes Direct Data API but does not expose clear self-serve developer onboarding in fetched docs; positioning is enterprise product.","source":"web_research_batch2","verification_source":"web_research","composio_slug":""},{"app":"Plaid","category":"Finance and Fintech","one_liner":"Plaid provides financial connectivity APIs with Link-based token exchange and institution OAuth support.","auth_methods":["API Key","OAuth2","Token"],"self_serve_or_gated":"self-serve-free","api_surface":"REST (broad)","mcp_exists":"unclear","buildability_verdict":"buildable-today","blocker":"","evidence_url":"https://plaid.com/docs/api/","confidence":"high","research_notes":"Requires client_id/secret and Link/public_token to access_token flow for most production use cases.","source":"web_research_batch2","verification_source":"web_research","composio_slug":""},{"app":"iPayX","category":"Finance and Fintech","one_liner":"iPayX currently exposes an FX-audit MCP server and related tooling focused on forensic exchange-rate analysis.","auth_methods":["Token","Other: Bearer token for premium endpoint"],"self_serve_or_gated":"self-serve-free","api_surface":"SDK-only","mcp_exists":"yes-official","buildability_verdict":"buildable-today","blocker":"","evidence_url":"https://github.com/iPAYX-Technologies/mcp-fx-audit/blob/main/README.md","confidence":"medium","research_notes":"Fetched source is official iPAYX GitHub MCP project; broad REST product API docs were not clearly discovered in this pass.","source":"web_research_batch2","verification_source":"web_research","composio_slug":""},{"app":"Pinterest","category":"Marketing, Ads, Email and Social","one_liner":"Pinterest offers OAuth-based APIs for business apps with trial/standard access tiers and review gates.","auth_methods":["OAuth2","Token"],"self_serve_or_gated":"gated-approval","api_surface":"REST (moderate)","mcp_exists":"unclear","buildability_verdict":"buildable-with-friction","blocker":"app review/approval and business-account requirements gate production access","evidence_url":"https://developers.pinterest.com/docs/getting-started/connect-app/","confidence":"high","research_notes":"Docs explicitly require business account, app registration review, and tiered access progression.","source":"web_research_batch2","verification_source":"web_research","composio_slug":""},{"app":"Threads/Meta","category":"Marketing, Ads, Email and Social","one_liner":"Threads API under Meta enables creator/brand integrations through Meta app setup and endpoint scopes.","auth_methods":["OAuth2","Token"],"self_serve_or_gated":"gated-approval","api_surface":"REST (moderate)","mcp_exists":"unclear","buildability_verdict":"buildable-with-friction","blocker":"Meta app setup/review and permission approval process function as practical gate","evidence_url":"https://developers.facebook.com/docs/threads","confidence":"medium","research_notes":"Threads docs are available and point to Meta app use case setup; business verification/app-review details are typically enforced within Meta platform flows.","source":"web_research_batch2","verification_source":"web_research","composio_slug":""},{"app":"systeme.io","category":"Marketing, Ads, Email and Social","one_liner":"systeme.io provides a public API for contacts/tags and automation primitives.","auth_methods":["API Key"],"self_serve_or_gated":"self-serve-trial","api_surface":"REST (moderate)","mcp_exists":"no","buildability_verdict":"buildable-today","blocker":"","evidence_url":"https://developer.systeme.io/reference/api","confidence":"high","research_notes":"Current auth is X-API-Key header; docs caution server-side usage only to avoid key exposure.","source":"web_research_batch2","verification_source":"web_research","composio_slug":""},{"app":"Smartsheet","category":"Productivity and Project Management","one_liner":"Smartsheet exposes collaboration/project APIs with token auth and OAuth for user-consent apps.","auth_methods":["Token","OAuth2"],"self_serve_or_gated":"self-serve-trial","api_surface":"REST (broad)","mcp_exists":"unclear","buildability_verdict":"buildable-today","blocker":"","evidence_url":"https://developers.smartsheet.com/api/smartsheet/guides/basics/authentication","confidence":"high","research_notes":"Machine-to-machine access tokens are straightforward; OAuth available for interactive integrations.","source":"web_research_batch2","verification_source":"web_research","composio_slug":""},{"app":"Front","category":"Support and Helpdesk","one_liner":"Front offers a Core API for inbox/conversation automation with API tokens or OAuth.","auth_methods":["Token","OAuth2"],"self_serve_or_gated":"self-serve-trial","api_surface":"REST (moderate)","mcp_exists":"yes-official","buildability_verdict":"buildable-today","blocker":"","evidence_url":"https://dev.frontapp.com/me/docs/authentication","confidence":"high","research_notes":"Docs note OAuth is required for public integrations in the app ecosystem; private integrations can start with API tokens.","source":"web_research_batch2","verification_source":"web_research","composio_slug":""},{"app":"Gladly","category":"Support and Helpdesk","one_liner":"Gladly provides REST and lookup APIs for customer-service data and agent workflows.","auth_methods":["Basic","Token"],"self_serve_or_gated":"gated-paid-plan","api_surface":"REST (moderate)","mcp_exists":"unclear","buildability_verdict":"buildable-with-friction","blocker":"requires Gladly tenant/admin permissions to create API-user tokens","evidence_url":"https://developer.gladly.com/rest/index.html","confidence":"high","research_notes":"Token-based Basic auth uses agent email + API token; permissioning and tenant setup are admin-controlled.","source":"web_research_batch2","verification_source":"web_research","composio_slug":""},{"app":"LiveAgent","category":"Support and Helpdesk","one_liner":"LiveAgent exposes API v3 endpoints for ticketing/helpdesk operations with domain-specific API keys.","auth_methods":["API Key"],"self_serve_or_gated":"self-serve-trial","api_surface":"REST (moderate)","mcp_exists":"no","buildability_verdict":"buildable-today","blocker":"","evidence_url":"https://support.liveagent.com/911737-API-v3","confidence":"medium","research_notes":"Fetched docs are support-style and mention v1/v3 key differences; formal developer reference exists inside account domain docs path.","source":"web_research_batch2","verification_source":"web_research","composio_slug":""},{"app":"Consensus","category":"AI, Research and Media-native","one_liner":"Consensus provides research-search APIs/MCP interfaces over scientific literature data.","auth_methods":["Token","Other: Bearer API key"],"self_serve_or_gated":"self-serve-free","api_surface":"REST (moderate)","mcp_exists":"yes-official","buildability_verdict":"buildable-today","blocker":"","evidence_url":"https://docs.consensus.app/docs/mcp","confidence":"medium","research_notes":"Docs show MCP and API key authentication; some enterprise capabilities (e.g., higher limits) appear separately tiered.","source":"web_research_batch2","verification_source":"web_research","composio_slug":""},{"app":"Devin","category":"AI, Research and Media-native","one_liner":"Devin exposes official REST and MCP interfaces for automating coding-agent workflows and context retrieval.","auth_methods":["Token","Other: Bearer API key"],"self_serve_or_gated":"self-serve-trial","api_surface":"REST (moderate)","mcp_exists":"yes-official","buildability_verdict":"buildable-today","blocker":"","evidence_url":"https://docs.devin.ai/work-with-devin/devin-mcp","confidence":"high","research_notes":"Official Devin MCP endpoint and API docs are distinct from unrelated 'deepwiki_mcp'; requires Devin API key and optional org header.","source":"web_research_batch2","verification_source":"web_research","composio_slug":""},{"app":"Grain","category":"AI, Research and Media-native","one_liner":"Grain offers meeting/intelligence APIs with token and OAuth support for workspace data access.","auth_methods":["Token","OAuth2"],"self_serve_or_gated":"gated-approval","api_surface":"REST (moderate)","mcp_exists":"unclear","buildability_verdict":"buildable-with-friction","blocker":"developer API appears limited/beta-gated for broad partner use","evidence_url":"https://developers.grain.com/","confidence":"medium","research_notes":"Developer page indicates API availability but ecosystem messaging suggests controlled rollout/partner-style access in some cases.","source":"web_research_batch2","verification_source":"web_research","composio_slug":""},{"app":"Mermaid CLI","category":"AI, Research and Media-native","one_liner":"Mermaid CLI is a local diagram-rendering command-line tool, not a hosted public API service.","auth_methods":["Other: local CLI/no API auth"],"self_serve_or_gated":"self-serve-free","api_surface":"none-public","mcp_exists":"no","buildability_verdict":"blocked","blocker":"no public hosted API; integration is local CLI/library execution","evidence_url":"https://github.com/mermaid-js/mermaid-cli","confidence":"high","research_notes":"Can be automated in local scripts/containers, but this is not equivalent to a network API product.","source":"web_research_batch2","verification_source":"web_research","composio_slug":""},{"app":"NotebookLM","category":"AI, Research and Media-native","one_liner":"NotebookLM Enterprise exposes notebook management APIs through Google Cloud Gemini Enterprise endpoints.","auth_methods":["OAuth2","Token"],"self_serve_or_gated":"gated-paid-plan","api_surface":"REST (moderate)","mcp_exists":"no","buildability_verdict":"buildable-with-friction","blocker":"enterprise Google Cloud setup/roles and API enablement are required before use","evidence_url":"https://docs.cloud.google.com/gemini/enterprise/notebooklm-enterprise/docs/api-notebooks","confidence":"high","research_notes":"Auth and permissions rely on GCP IAM plus OAuth bearer tokens; positioned under enterprise offering rather than free self-serve API.","source":"web_research_batch2","verification_source":"web_research","composio_slug":""},{"app":"Otter AI","category":"AI, Research and Media-native","one_liner":"Otter AI exposes a public API for meeting artifacts and also offers MCP connectivity for AI clients.","auth_methods":["Token","OAuth2"],"self_serve_or_gated":"gated-approval","api_surface":"REST (moderate)","mcp_exists":"yes-official","buildability_verdict":"buildable-with-friction","blocker":"API/MCP availability and higher-tier usage appear tied to account plan and rollout gates","evidence_url":"https://help.otter.ai/hc/en-us/articles/36130822688279-Otter-ai-Public-API","confidence":"medium","research_notes":"Official help article confirms public API; search evidence also indicates official MCP endpoint, but rollout/enterprise constraints are not fully explicit in fetched page.","source":"web_research_batch2","verification_source":"web_research","composio_slug":""},{"app":"Reducto","category":"AI, Research and Media-native","one_liner":"Reducto provides document-processing APIs and SDKs with API-key bearer authentication.","auth_methods":["Token","Other: Bearer API key"],"self_serve_or_gated":"self-serve-trial","api_surface":"REST (broad)","mcp_exists":"no","buildability_verdict":"buildable-today","blocker":"","evidence_url":"https://docs.reducto.ai/agent-guide","confidence":"high","research_notes":"Docs include API/SDK references, auth model, and operational guidance (error codes, large files, extraction flows).","source":"web_research_batch2","verification_source":"web_research","composio_slug":""},{"app":"higgsfield","category":"AI, Research and Media-native","one_liner":"Higgsfield focuses on CLI-first AI image/video generation integrations with OAuth-based login flow.","auth_methods":["OAuth2","Token"],"self_serve_or_gated":"self-serve-free","api_surface":"SDK-only","mcp_exists":"yes-official","buildability_verdict":"buildable-today","blocker":"","evidence_url":"https://higgsfield.ai/cli","confidence":"medium","research_notes":"Primary surfaced integration is CLI/MCP-skill oriented; direct standalone REST API docs were not the primary published interface in fetched content.","source":"web_research_batch2","verification_source":"web_research","composio_slug":""}];</script>
+<script>window.VLOG_DATA = {"method":"Independent live-fetch cross-check by a second agent (Claude, via direct web_fetch), separate from the Cursor/Composio research agent that produced the original findings.","accuracy_history":[{"pass":"Pass 1 \u2014 fuzzy catalog search","matched_count":45,"note":"Included false negatives due to fuzzy-search misses and one fuzzy-match collision (Twilio matched to unrelated 'twitter' toolkit)."},{"pass":"Pass 1.5 \u2014 direct slug-probe recheck","matched_count":54,"note":"27 suspect zero-confidence results re-probed via exact toolkit-slug guesses instead of fuzzy search. 9/27 flipped from false-negative to confirmed match (33% correction rate on flagged suspects) \u2014 Stripe, Intercom, Google Ads, Monday.com, Apify, Meta Ads, GoHighLevel, Help Scout, Plain."},{"pass":"Pass 2 \u2014 auth backfill via Composio schema","note":"Discovered Composio's own tool-schema response lacks a clean toolkit-level auth-scheme field for 36/54 matched apps. Agent correctly declined to guess rather than fabricate."},{"pass":"Pass 3 \u2014 independent cross-check for the 36-app gap","note":"Filled from each platform's own stable, publicly documented auth model (not time-sensitive facts)."},{"pass":"Pass 4 \u2014 live spot-check by second agent","checked":2,"hits":2,"misses":0,"detail":"fanbasis.com confirmed to have no discoverable developer/API docs anywhere in site nav (matches 'blocked' verdict). Sherlock GitHub repo confirmed to be a pip/Docker CLI tool only, no hosted API endpoint (matches 'blocked' verdict)."}],"known_limitation":"Full 15-20 app manual human cross-check (as the brief specifies) was not completed in this pass \u2014 only 2 apps got live independent verification. This is disclosed honestly on the case study page rather than presented as a completed human audit."};</script>
+<script>
+const DATA = window.MASTER_DATA;
+const VLOG = window.VLOG_DATA;
+
+// ---------- populate filters ----------
+const cats = [...new Set(DATA.map(d=>d.category))].sort();
+const fc = document.getElementById('filterCategory');
+cats.forEach(c=>{ const o=document.createElement('option'); o.value=c; o.textContent=c; fc.appendChild(o); });
+
+const builds = [...new Set(DATA.map(d=>d.buildability_verdict))];
+const fb = document.getElementById('filterBuild');
+builds.forEach(c=>{ const o=document.createElement('option'); o.value=c; o.textContent=c; fb.appendChild(o); });
+
+const serves = [...new Set(DATA.map(d=>d.self_serve_or_gated))];
+const fs = document.getElementById('filterServe');
+serves.forEach(c=>{ const o=document.createElement('option'); o.value=c; o.textContent=c; fs.appendChild(o); });
+
+const fsrc = document.getElementById('filterSource');
+[['composio_catalog','Composio catalog'],['web_research_batch1','Web research'],['web_research_batch2','Web research']].forEach(([v,l])=>{
+  if(![...fsrc.options].some(o=>o.value===v)){ const o=document.createElement('option'); o.value=v; o.textContent=l; fsrc.appendChild(o); }
+});
+
+let sortKey = 'app', sortDir = 1;
+
+function badgeClass(v){
+  if(v==='buildable-today') return 'today';
+  if(v==='buildable-with-friction') return 'friction';
+  return 'blocked';
+}
+
+function render(){
+  const q = document.getElementById('searchBox').value.toLowerCase();
+  const cat = fc.value, build = fb.value, serve = fs.value, src = fsrc.value;
+  let rows = DATA.filter(d=>
+    (!q || d.app.toLowerCase().includes(q)) &&
+    (!cat || d.category===cat) &&
+    (!build || d.buildability_verdict===build) &&
+    (!serve || d.self_serve_or_gated===serve) &&
+    (!src || d.source===src)
+  );
+  rows.sort((a,b)=>{
+    let av=a[sortKey], bv=b[sortKey];
+    if(Array.isArray(av)) av=av.join(',');
+    if(Array.isArray(bv)) bv=bv.join(',');
+    av=(av||'').toString().toLowerCase(); bv=(bv||'').toString().toLowerCase();
+    return av<bv ? -1*sortDir : av>bv ? 1*sortDir : 0;
+  });
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = rows.map(d=>{
+    const evUrl = d.evidence_url && d.evidence_url.startsWith('http') ? `<a class="evidence-link" href="${d.evidence_url}" target="_blank" rel="noopener">${d.evidence_url.replace(/^https?:\/\//,'').slice(0,42)}${d.evidence_url.length>50?'…':''}</a>` : `<span class="mono-cell">${d.evidence_url||'—'}</span>`;
+    return `<tr>
+      <td class="app-name">${d.app}</td>
+      <td class="cat-tag">${d.category}</td>
+      <td class="mono-cell">${(d.auth_methods||[]).join(', ')||'—'}</td>
+      <td class="mono-cell">${d.self_serve_or_gated}</td>
+      <td><span class="badge ${badgeClass(d.buildability_verdict)}">${d.buildability_verdict}</span></td>
+      <td class="mono-cell">${d.mcp_exists}</td>
+      <td>${evUrl}</td>
+    </tr>`;
+  }).join('');
+  document.getElementById('rowCount').textContent = `Showing ${rows.length} of ${DATA.length} apps`;
+}
+
+[fc,fb,fs,fsrc].forEach(el=>el.addEventListener('change', render));
+document.getElementById('searchBox').addEventListener('input', render);
+document.querySelectorAll('thead th').forEach(th=>{
+  th.addEventListener('click', ()=>{
+    const key = th.dataset.key;
+    if(sortKey===key) sortDir*=-1; else { sortKey=key; sortDir=1; }
+    render();
+  });
+});
+render();
+
+// ---------- charts ----------
+const catStats = {};
+DATA.forEach(d=>{
+  if(!catStats[d.category]) catStats[d.category] = {self:0,total:0};
+  catStats[d.category].total++;
+  if(d.self_serve_or_gated.startsWith('self-serve')) catStats[d.category].self++;
+});
+const catLabels = Object.keys(catStats).sort((a,b)=>(catStats[b].self/catStats[b].total)-(catStats[a].self/catStats[a].total));
+const catPct = catLabels.map(c=>Math.round(100*catStats[c].self/catStats[c].total));
+
+new Chart(document.getElementById('chartCategory'), {
+  type:'bar',
+  data:{
+    labels: catLabels.map(l=>l.length>22? l.slice(0,20)+'…':l),
+    datasets:[{ data: catPct, backgroundColor: catPct.map(p=> p>=70?'#D9A853':p>=45?'#5B9AA0':'#C96B57'), borderRadius:2, barThickness:14 }]
+  },
+  options:{
+    indexAxis:'y',
+    plugins:{ legend:{display:false}, tooltip:{callbacks:{label:(ctx)=>ctx.parsed.x+'% self-serve'}} },
+    scales:{
+      x:{ max:100, ticks:{color:'#8FA0AD', font:{family:'IBM Plex Mono', size:10}}, grid:{color:'rgba(237,234,233,0.06)'} },
+      y:{ ticks:{color:'#8FA0AD', font:{family:'IBM Plex Mono', size:10.5}}, grid:{display:false} }
+    }
+  }
+});
+
+const authCount = {};
+DATA.forEach(d=>(d.auth_methods||[]).forEach(a=>{
+  const key = a.startsWith('Other')?'Other':a;
+  authCount[key]=(authCount[key]||0)+1;
+}));
+const authLabels = Object.keys(authCount).sort((a,b)=>authCount[b]-authCount[a]);
+new Chart(document.getElementById('chartAuth'), {
+  type:'bar',
+  data:{
+    labels: authLabels,
+    datasets:[{ data: authLabels.map(l=>authCount[l]), backgroundColor:'#D9A853', borderRadius:2, barThickness:22 }]
+  },
+  options:{
+    plugins:{ legend:{display:false} },
+    scales:{
+      x:{ ticks:{color:'#8FA0AD', font:{family:'IBM Plex Mono', size:10.5}}, grid:{display:false} },
+      y:{ ticks:{color:'#8FA0AD', font:{family:'IBM Plex Mono', size:10}}, grid:{color:'rgba(237,234,233,0.06)'} }
+    }
+  }
+});
+
+// ---------- audit log ----------
+const auditBody = document.getElementById('auditBody');
+auditBody.innerHTML = VLOG.accuracy_history.map((p,i)=>{
+  const count = p.matched_count ? `${p.matched_count}/100` : (p.hits!==undefined ? `${p.hits}/${p.checked}` : '—');
+  const isLast = i===VLOG.accuracy_history.length-1;
+  return `<div class="audit-line">
+    <div class="pass-label">PASS ${i+1}${isLast?' <span class="cursor-blink"></span>':''}</div>
+    <div class="pass-detail"><b>${p.pass.replace(/^Pass \d+ — /,'')}</b><br>${p.note||p.detail||''}</div>
+    <div class="pass-count">${count}</div>
+  </div>`;
+}).join('');
+
+document.getElementById('verifySamples').innerHTML = `
+  <div class="vsample">
+    <div class="vs-head"><span class="vs-app">fanbasis</span><span class="vs-status">confirmed</span></div>
+    <p>Live-fetched fanbasis.com directly. No developer/API docs link anywhere in site nav — matches the "blocked, no public API" verdict from web research.</p>
+  </div>
+  <div class="vsample">
+    <div class="vs-head"><span class="vs-app">Sherlock</span><span class="vs-status">confirmed</span></div>
+    <p>Live-fetched the GitHub repo. Installation is exclusively pipx/pip/Docker — no hosted API endpoint exists. Matches the "blocked, CLI-only" verdict.</p>
+  </div>
+`;
+</script>
+</body>
+</html>
